@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Number History</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+</head>
+
+<body class="hold-transition layout-top-nav">
+
+<div class="container mt-4">
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3>
+                History :
+                <span th:text="${phoneNumber}">
+                </span>
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered">
+
+                <thead>
+
+                <tr>
+
+                    <th>Date</th>
+
+                    <th>Ban Count</th>
+
+                    <th>Suggested Status</th>
+
+                    <th>Final Status</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="history : ${historyList}">
+
+					<td th:text="${#temporals.format(
+					        history.updatedAt,
+					        'dd-MM-yyyy HH:mm')}">
+					</td>
+
+                    <td th:text="${history.banCount}">
+                    </td>
+
+                    <td th:text="${history.suggestedStatus}">
+                    </td>
+
+                    <td th:text="${history.finalStatus}">
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

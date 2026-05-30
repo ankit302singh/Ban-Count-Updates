@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Edit Number</title>
+
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet"
+          href="/dist/css/adminlte.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+    <!-- Navbar -->
+    <nav class="app-header navbar navbar-expand bg-body">
+
+        <div class="container-fluid">
+
+            <ul class="navbar-nav">
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="/numbers/all">
+
+                        <i class="bi bi-arrow-left"></i>
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+    <!-- Main -->
+    <main class="app-main">
+
+        <div class="app-content">
+
+            <div class="container-fluid">
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-8">
+
+                        <div class="card card-primary mt-4 shadow">
+
+                            <div class="card-header">
+
+                                <h3 class="card-title">
+
+                                    Edit WhatsApp Number
+
+                                </h3>
+
+                            </div>
+
+                            <div class="card-body">
+
+                                <form th:action="@{/numbers/update}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           th:value="${number.id}">
+
+                                    <!-- Phone -->
+                                    <div class="mb-3">
+
+                                        <label class="form-label fw-bold">
+
+                                            Phone Number
+
+                                        </label>
+
+                                        <input type="text"
+                                               class="form-control"
+                                               th:value="${number.phoneNumber}"
+                                               readonly>
+
+                                    </div>
+
+                                    <!-- Organization -->
+                                    <div class="mb-3">
+
+                                        <label class="form-label fw-bold">
+
+                                            Organization Name
+
+                                        </label>
+
+                                        <input type="text"
+                                               name="orgName"
+                                               class="form-control"
+                                               th:value="${number.orgName}">
+
+                                    </div>
+
+                                    <!-- Remarks -->
+                                    <div class="mb-3">
+
+                                        <label class="form-label fw-bold">
+
+                                            Remarks
+
+                                        </label>
+
+                                        <textarea name="remarks"
+                                                  class="form-control"
+                                                  rows="4"
+                                                  th:text="${number.remarks}">
+                                        </textarea>
+
+                                    </div>
+
+                                    <!-- Final Status -->
+                                    <div class="mb-4">
+
+                                        <label class="form-label fw-bold">
+
+                                            Final Status
+
+                                        </label>
+
+                                        <select name="finalStatus"
+                                                id="statusDropdown"
+                                                class="form-select fw-bold">
+
+                                            <option value="ACTIVE"
+                                                    th:selected="${number.finalStatus.name() == 'ACTIVE'}">
+
+                                                ACTIVE
+
+                                            </option>
+
+                                            <option value="RISK"
+                                                    th:selected="${number.finalStatus.name() == 'RISK'}">
+
+                                                RISK
+
+                                            </option>
+
+                                            <option value="BAN"
+                                                    th:selected="${number.finalStatus.name() == 'BAN'}">
+
+                                                BAN
+
+                                            </option>
+
+                                            <option value="UNBAN"
+                                                    th:selected="${number.finalStatus.name() == 'UNBAN'}">
+
+                                                UNBAN
+
+                                            </option>
+
+                                            <option value="PERMANENT_BANNED"
+                                                    th:selected="${number.finalStatus.name() == 'PERMANENT_BANNED'}">
+
+                                                PERMANENT BANNED
+
+                                            </option>
+
+                                        </select>
+
+                                    </div>
+
+                                    <!-- Buttons -->
+                                    <div class="d-flex gap-3">
+
+                                        <button type="submit"
+                                                class="btn btn-primary">
+
+                                            <i class="bi bi-save"></i>
+                                            Update Number
+
+                                        </button>
+
+                                        <a href="/numbers/all"
+                                           class="btn btn-secondary">
+
+                                            Cancel
+
+                                        </a>
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- AdminLTE JS -->
+<script src="/dist/js/adminlte.js"></script>
+
+<!-- Status Color Script -->
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+    const dropdown =
+        document.getElementById(
+            "statusDropdown");
+
+    function applyColor() {
+
+        dropdown.classList.remove(
+            "bg-success",
+            "bg-warning",
+            "bg-danger",
+            "bg-primary",
+            "bg-dark",
+            "text-dark",
+            "text-white"
+        );
+
+        const value =
+            dropdown.value;
+
+        if (value === "ACTIVE") {
+
+            dropdown.classList.add(
+                "bg-success",
+                "text-white");
+        }
+
+        else if (value === "RISK") {
+
+            dropdown.classList.add(
+                "bg-warning",
+                "text-dark");
+        }
+
+        else if (value === "BAN") {
+
+            dropdown.classList.add(
+                "bg-danger",
+                "text-white");
+        }
+
+        else if (value === "UNBAN") {
+
+            dropdown.classList.add(
+                "bg-primary",
+                "text-white");
+        }
+
+        else if (
+            value ===
+            "PERMANENT_BANNED") {
+
+            dropdown.classList.add(
+                "bg-dark",
+                "text-white");
+        }
+    }
+
+    applyColor();
+
+    dropdown.addEventListener(
+        "change",
+        applyColor);
+});
+
+</script>
+
+</body>
+</html>

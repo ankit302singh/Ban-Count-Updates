@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.company.whatsappbantracker.enums.Status;
 import com.company.whatsappbantracker.entity.UploadActivity;
 
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+
 @Controller
 public class DashboardController {
 
@@ -278,5 +281,41 @@ public class DashboardController {
                         phoneNumber));
 
         return "history";
+    }
+    
+    @GetMapping("/add-number")
+    public String addNumberPage(
+            Model model) {
+
+        model.addAttribute(
+                "number",
+                new WhatsappNumber());
+
+        return "add-number";
+    }
+    
+    @PostMapping("/add-number")
+    public String saveNumber(
+            @ModelAttribute WhatsappNumber number,
+            Model model) {
+
+        try {
+
+        	service.addManualNumber(number);
+
+        	return "redirect:/numbers/all";
+
+        } catch (RuntimeException e) {
+
+            model.addAttribute(
+                    "number",
+                    number);
+
+            model.addAttribute(
+                    "error",
+                    e.getMessage());
+
+            return "add-number";
+        }
     }
 }

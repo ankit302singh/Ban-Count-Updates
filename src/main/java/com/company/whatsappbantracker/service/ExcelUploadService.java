@@ -21,6 +21,8 @@ import com.company.whatsappbantracker.repository.UploadActivityRepository;
 
 import com.company.whatsappbantracker.entity.WhatsappNumber;
 
+import com.company.whatsappbantracker.enums.Status;
+
 @Service
 public class ExcelUploadService {
 
@@ -116,6 +118,24 @@ public class ExcelUploadService {
                 number.setOrgName(orgName);
 
                 number.setRemarks(remarks);
+
+                String cleanRemarks =
+                        remarks == null
+                        ? ""
+                        : remarks.trim();
+
+                if ("BAN".equalsIgnoreCase(cleanRemarks)) {
+
+                    number.setFinalStatus(Status.BAN);
+
+                } else if ("UNBAN".equalsIgnoreCase(cleanRemarks)) {
+
+                    number.setFinalStatus(Status.UNBAN);
+
+                }
+
+                System.out.println("Remarks = " + cleanRemarks);
+                System.out.println("Final Status = " + number.getFinalStatus());
 
                 // Existing business logic
                 boolean isNew =

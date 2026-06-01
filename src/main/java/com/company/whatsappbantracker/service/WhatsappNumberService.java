@@ -74,48 +74,79 @@ public class WhatsappNumberService {
     public boolean addNumber(
             WhatsappNumber number) {
 
-        // Check if number already exists
-        WhatsappNumber existingNumber = repository
-                .findByPhoneNumber(number.getPhoneNumber())
+        WhatsappNumber existingNumber =
+                repository.findByPhoneNumber(
+                        number.getPhoneNumber())
                 .orElse(null);
 
-        
         // Existing number found
         if (existingNumber != null) {
 
-            // Increase count
-            existingNumber.setBanCount(existingNumber.getBanCount() + 1);
+            // UNBAN upload
+            if (number.getFinalStatus() == Status.UNBAN) {
 
-            // Update suggested status
-            updateSuggestedStatus(existingNumber);
+                existingNumber.setFinalStatus(
+                        Status.UNBAN);
 
-            // Update last banned date
-            existingNumber.setLastBannedDate(LocalDate.now());
+                WhatsappNumber updatedNumber =
+                        repository.save(existingNumber);
 
-            WhatsappNumber updatedNumber = repository.save(existingNumber);
+                saveHistory(updatedNumber);
+
+                return false;
+            }
+
+            // BAN upload
+            existingNumber.setBanCount(
+                    existingNumber.getBanCount() + 1);
+
+            updateSuggestedStatus(
+                    existingNumber);
+
+            existingNumber.setLastBannedDate(
+                    LocalDate.now());
+
+            existingNumber.setFinalStatus(
+                    Status.BAN);
+
+            WhatsappNumber updatedNumber =
+                    repository.save(existingNumber);
 
             saveHistory(updatedNumber);
 
             return false;
         }
 
+     // New UNBAN number not allowed
+ 
+        if (number.getFinalStatus() == Status.UNBAN) {
+
+            System.out.println(
+                    "Skipped UNBAN number: "
+                    + number.getPhoneNumber());
+
+            return false;
+        }
 
         // New number
         number.setBanCount(1);
 
         number.setSuggestedStatus(Status.ACTIVE);
 
-        number.setFinalStatus(Status.ACTIVE);
+        if (number.getFinalStatus() == null) {
+            number.setFinalStatus(Status.ACTIVE);
+        }
 
-        number.setLastBannedDate(LocalDate.now());
+        number.setLastBannedDate(
+                LocalDate.now());
 
-        WhatsappNumber savedNumber = repository.save(number);
+        WhatsappNumber savedNumber =
+                repository.save(number);
 
         saveHistory(savedNumber);
 
         return true;
     }
-
 
     // Increase ban count
     public WhatsappNumber increaseBanCount(Long id) {
@@ -481,6 +512,77 @@ public class WhatsappNumberService {
 
         return historyRepository
                 .findAllByOrderByUpdatedAtDesc();
+    }
+    
+    public void addManualNumber(
+            WhatsappNumber number) {
+
+        WhatsappNumber existingNumber =
+                repository.findByPhoneNumber(
+                        number.getPhoneNumber())
+                .orElse(null);
+
+        // Number already exists
+        if (existingNumber != null) {
+
+            // BAN
+            if (number.getFinalStatus() == Status.BAN) {
+
+                existingNumber.setBanCount(
+                        existingNumber.getBanCount() + 1);
+
+                updateSuggestedStatus(
+                        existingNumber);
+
+                existingNumber.setLastBannedDate(
+                        LocalDate.now());
+
+                existingNumber.setFinalStatus(
+                        Status.BAN);
+            }
+
+            // UNBAN
+            else if (number.getFinalStatus() == Status.UNBAN) {
+
+                existingNumber.setFinalStatus(
+                        Status.UNBAN);
+            }
+
+            // ACTIVE / RISK / PERMANENT_BANNED
+            else {
+
+                existingNumber.setFinalStatus(
+                        number.getFinalStatus());
+            }
+
+            WhatsappNumber updatedNumber =
+                    repository.save(existingNumber);
+
+            saveHistory(updatedNumber);
+
+            return;
+        }
+
+        // New Number
+
+        if (number.getFinalStatus() == Status.UNBAN) {
+
+            throw new RuntimeException(
+                    "Cannot create a new number as UNBAN");
+        }
+
+        number.setBanCount(1);
+
+        number.setSuggestedStatus(
+                Status.ACTIVE);
+
+        number.setLastBannedDate(
+                LocalDate.now());
+
+        WhatsappNumber savedNumber =
+                repository.save(number);
+
+        saveHistory(savedNumber);
     }
     
     
